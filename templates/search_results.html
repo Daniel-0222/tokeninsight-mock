@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Search Results for "{{ query }}"{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Search Results</h1>
+    {% if query %}
+    <p>Results for "<strong>{{ query }}</strong>"</p>
+    {% else %}
+    <p>Enter a search term to find coins, exchanges, and articles.</p>
+    {% endif %}
+</section>
+
+{% if query %}
+    {% if coins %}
+    <section class="section">
+        <div class="section-header">
+            <h2>Cryptocurrencies ({{ coins|length }})</h2>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>24h %</th>
+                        <th>Market Cap</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for coin in coins %}
+                    <tr onclick="window.location='/coins/{{ coin.slug }}'" class="clickable-row">
+                        <td>{{ coin.rank }}</td>
+                        <td>
+                            <div class="coin-cell">
+                                <div class="coin-icon-sm" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                                <div>
+                                    <span class="coin-name">{{ coin.name }}</span>
+                                    <span class="coin-symbol">{{ coin.symbol }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ coin.price | format_price }}</td>
+                        <td class="{% if coin.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                            {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_24h) }}%
+                        </td>
+                        <td>{{ coin.market_cap | format_number }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if exchanges %}
+    <section class="section">
+        <div class="section-header">
+            <h2>Exchanges ({{ exchanges|length }})</h2>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Exchange</th>
+                        <th>Trust Score</th>
+                        <th>24h Volume</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exchange in exchanges %}
+                    <tr onclick="window.location='/exchanges/{{ exchange.slug }}'" class="clickable-row">
+                        <td>{{ exchange.rank }}</td>
+                        <td>
+                            <div class="coin-cell">
+                                <div class="coin-icon-sm" style="background-color: {{ exchange.logo_color }}">{{ exchange.name[:2] }}</div>
+                                <span class="coin-name">{{ exchange.name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ exchange.trust_score }}/10</td>
+                        <td>{{ exchange.volume_24h | format_number }}</td>
+                        <td><span class="type-badge type-{{ exchange.exchange_type|lower }}">{{ exchange.exchange_type }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if articles %}
+    <section class="section">
+        <div class="section-header">
+            <h2>Research ({{ articles|length }})</h2>
+        </div>
+        <div class="articles-grid">
+            {% for article in articles %}
+            <a href="/research/{{ article.slug }}" class="article-card">
+                <div class="article-card-thumb" style="background-color: {{ article.thumbnail_color }}">
+                    <span class="article-category-badge">{{ article.category }}</span>
+                </div>
+                <div class="article-card-body">
+                    <h3>{{ article.title }}</h3>
+                    <p>{{ article.summary }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if not coins and not exchanges and not articles %}
+    <div class="empty-state-large">
+        <h3>No results found</h3>
+        <p>Try searching with different keywords.</p>
+    </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

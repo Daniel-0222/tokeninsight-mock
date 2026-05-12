@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TokenInsight{% endblock %} - Crypto Analytics & Ratings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-icon">TI</span>
+                <span class="logo-text">TokenInsight</span>
+            </a>
+            <div class="nav-links">
+                <a href="/cryptocurrencies" class="nav-link">Cryptocurrencies</a>
+                <a href="/exchanges" class="nav-link">Exchanges</a>
+                <a href="/defi" class="nav-link">DeFi</a>
+                <a href="/ratings" class="nav-link">Ratings</a>
+                <a href="/research" class="nav-link">Research</a>
+            </div>
+            <div class="nav-right">
+                <form action="/search" method="GET" class="search-form">
+                    <input type="text" name="q" placeholder="Search coins, exchanges..." class="search-input" value="{{ request.args.get('q', '') }}">
+                    <button type="submit" class="search-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    </button>
+                </form>
+                <a href="#" class="btn-signin">Sign In</a>
+                <a href="#" class="btn-signup">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>TokenInsight</h4>
+                <p>Leading crypto analytics and rating platform providing institutional-grade data and research.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Products</h4>
+                <a href="/cryptocurrencies">Crypto Rankings</a>
+                <a href="/exchanges">Exchange Rankings</a>
+                <a href="/ratings">Token Ratings</a>
+                <a href="/research">Research</a>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <a href="/defi">DeFi Analytics</a>
+                <a href="/research">Reports</a>
+                <a href="#">API</a>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <a href="#">About</a>
+                <a href="#">Careers</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 TokenInsight. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

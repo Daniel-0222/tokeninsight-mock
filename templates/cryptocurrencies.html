@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Cryptocurrency Prices, Market Cap Rankings{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Cryptocurrency Prices by Market Cap</h1>
+    <p>The global cryptocurrency market cap today is {{ coins|sum(attribute='market_cap') | format_number }}, a change in the last 24 hours.</p>
+</section>
+
+<div class="filter-bar">
+    <div class="category-tabs">
+        {% for cat in ['All', 'Layer 1', 'Layer 2', 'DeFi', 'NFT', 'Meme'] %}
+        <a href="/cryptocurrencies?category={{ cat }}&sort={{ sort_by }}&order={{ order }}"
+           class="tab {% if category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th><a href="/cryptocurrencies?category={{ category }}&sort=rank&order={% if sort_by == 'rank' and order == 'asc' %}desc{% else %}asc{% endif %}">#</a></th>
+                <th>Name</th>
+                <th><a href="/cryptocurrencies?category={{ category }}&sort=price&order={% if sort_by == 'price' and order == 'desc' %}asc{% else %}desc{% endif %}">Price</a></th>
+                <th><a href="/cryptocurrencies?category={{ category }}&sort=change_24h&order={% if sort_by == 'change_24h' and order == 'desc' %}asc{% else %}desc{% endif %}">24h %</a></th>
+                <th><a href="/cryptocurrencies?category={{ category }}&sort=change_7d&order={% if sort_by == 'change_7d' and order == 'desc' %}asc{% else %}desc{% endif %}">7d %</a></th>
+                <th><a href="/cryptocurrencies?category={{ category }}&sort=market_cap&order={% if sort_by == 'market_cap' and order == 'desc' %}asc{% else %}desc{% endif %}">Market Cap</a></th>
+                <th><a href="/cryptocurrencies?category={{ category }}&sort=volume_24h&order={% if sort_by == 'volume_24h' and order == 'desc' %}asc{% else %}desc{% endif %}">Volume (24h)</a></th>
+                <th>Last 7 Days</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for coin in coins %}
+            <tr onclick="window.location='/coins/{{ coin.slug }}'" class="clickable-row">
+                <td>{{ coin.rank }}</td>
+                <td>
+                    <div class="coin-cell">
+                        <div class="coin-icon-sm" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                        <div>
+                            <span class="coin-name">{{ coin.name }}</span>
+                            <span class="coin-symbol">{{ coin.symbol }}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ coin.price | format_price }}</td>
+                <td class="{% if coin.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_24h) }}%
+                </td>
+                <td class="{% if coin.change_7d >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if coin.change_7d >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_7d) }}%
+                </td>
+                <td>{{ coin.market_cap | format_number }}</td>
+                <td>{{ coin.volume_24h | format_number }}</td>
+                <td>
+                    <div class="sparkline" data-values="{{ coin.sparkline }}" data-color="{% if coin.change_7d >= 0 %}#22c55e{% else %}#ef4444{% endif %}"></div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="/cryptocurrencies?page={{ page - 1 }}&category={{ category }}&sort={{ sort_by }}&order={{ order }}" class="page-btn">&laquo; Prev</a>
+    {% endif %}
+    {% for p in range(1, total_pages + 1) %}
+    <a href="/cryptocurrencies?page={{ p }}&category={{ category }}&sort={{ sort_by }}&order={{ order }}"
+       class="page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="/cryptocurrencies?page={{ page + 1 }}&category={{ category }}&sort={{ sort_by }}&order={{ order }}" class="page-btn">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

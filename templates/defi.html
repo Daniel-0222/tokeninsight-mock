@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}DeFi Analytics - Total Value Locked{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>DeFi Analytics</h1>
+    <p>Track total value locked (TVL), protocols, and performance across the DeFi ecosystem.</p>
+</section>
+
+<div class="filter-bar">
+    <div class="category-tabs">
+        {% for cat in ['All', 'DEX', 'Lending', 'Liquid Staking', 'Yield', 'Bridge', 'Derivatives', 'Staking'] %}
+        <a href="/defi?category={{ cat }}&sort={{ sort_by }}&order={{ order }}"
+           class="tab {% if category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Protocol</th>
+                <th>Category</th>
+                <th><a href="/defi?category={{ category }}&sort=tvl&order={% if sort_by == 'tvl' and order == 'desc' %}asc{% else %}desc{% endif %}">TVL</a></th>
+                <th><a href="/defi?category={{ category }}&sort=change_24h&order={% if sort_by == 'change_24h' and order == 'desc' %}asc{% else %}desc{% endif %}">24h %</a></th>
+                <th><a href="/defi?category={{ category }}&sort=change_7d&order={% if sort_by == 'change_7d' and order == 'desc' %}asc{% else %}desc{% endif %}">7d %</a></th>
+                <th>Market Cap</th>
+                <th>Blockchain</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for protocol in protocols %}
+            <tr>
+                <td>{{ protocol.rank }}</td>
+                <td>
+                    <div class="coin-cell">
+                        <div class="coin-icon-sm" style="background-color: {{ protocol.logo_color }}">{{ protocol.name[:2] }}</div>
+                        <span class="coin-name">{{ protocol.name }}</span>
+                    </div>
+                </td>
+                <td><span class="category-tag">{{ protocol.category }}</span></td>
+                <td>{{ protocol.tvl | format_number }}</td>
+                <td class="{% if protocol.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if protocol.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(protocol.change_24h) }}%
+                </td>
+                <td class="{% if protocol.change_7d >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if protocol.change_7d >= 0 %}+{% endif %}{{ "%.2f" | format(protocol.change_7d) }}%
+                </td>
+                <td>{{ protocol.market_cap | format_number if protocol.market_cap else 'N/A' }}</td>
+                <td>{{ protocol.blockchain }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

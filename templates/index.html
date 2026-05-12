@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}TokenInsight - Crypto Analytics, Ratings & Research{% endblock %}
+{% block content %}
+<section class="market-overview">
+    <div class="overview-cards">
+        <div class="overview-card">
+            <span class="overview-label">Total Market Cap</span>
+            <span class="overview-value">{{ total_market_cap | format_number }}</span>
+        </div>
+        <div class="overview-card">
+            <span class="overview-label">24h Volume</span>
+            <span class="overview-value">{{ total_volume | format_number }}</span>
+        </div>
+        <div class="overview-card">
+            <span class="overview-label">BTC Dominance</span>
+            <span class="overview-value">{{ "%.1f" | format(btc_dominance) }}%</span>
+        </div>
+        <div class="overview-card">
+            <span class="overview-label">Total Coins</span>
+            <span class="overview-value">{{ num_coins }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>Trending Coins</h2>
+        <a href="/cryptocurrencies" class="view-all">View All &rarr;</a>
+    </div>
+    <div class="trending-grid">
+        {% for coin in trending %}
+        <a href="/coins/{{ coin.slug }}" class="trending-card">
+            <div class="trending-card-header">
+                <div class="coin-icon" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                <div class="coin-info">
+                    <span class="coin-name">{{ coin.name }}</span>
+                    <span class="coin-symbol">{{ coin.symbol }}</span>
+                </div>
+            </div>
+            <div class="trending-card-price">{{ coin.price | format_price }}</div>
+            <div class="trending-card-change {% if coin.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_24h) }}%
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="home-grid">
+    <div class="home-main">
+        <section class="section">
+            <div class="section-header">
+                <h2>Top Cryptocurrencies by Market Cap</h2>
+                <a href="/cryptocurrencies" class="view-all">View All &rarr;</a>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>24h %</th>
+                            <th>7d %</th>
+                            <th>Market Cap</th>
+                            <th>Volume (24h)</th>
+                            <th>Last 7 Days</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for coin in top_coins %}
+                        <tr onclick="window.location='/coins/{{ coin.slug }}'" class="clickable-row">
+                            <td>{{ coin.rank }}</td>
+                            <td>
+                                <div class="coin-cell">
+                                    <div class="coin-icon-sm" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                                    <div>
+                                        <span class="coin-name">{{ coin.name }}</span>
+                                        <span class="coin-symbol">{{ coin.symbol }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ coin.price | format_price }}</td>
+                            <td class="{% if coin.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                                {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_24h) }}%
+                            </td>
+                            <td class="{% if coin.change_7d >= 0 %}positive{% else %}negative{% endif %}">
+                                {% if coin.change_7d >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_7d) }}%
+                            </td>
+                            <td>{{ coin.market_cap | format_number }}</td>
+                            <td>{{ coin.volume_24h | format_number }}</td>
+                            <td>
+                                <div class="sparkline" data-values="{{ coin.sparkline }}" data-color="{% if coin.change_7d >= 0 %}#22c55e{% else %}#ef4444{% endif %}"></div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="gainers-losers-grid">
+            <section class="section">
+                <div class="section-header">
+                    <h2>Top Gainers (24h)</h2>
+                </div>
+                <div class="mini-table">
+                    {% for coin in gainers %}
+                    <a href="/coins/{{ coin.slug }}" class="mini-row">
+                        <div class="coin-cell">
+                            <div class="coin-icon-sm" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                            <div>
+                                <span class="coin-name">{{ coin.name }}</span>
+                                <span class="coin-symbol">{{ coin.symbol }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mini-price">{{ coin.price | format_price }}</div>
+                            <div class="positive">+{{ "%.2f" | format(coin.change_24h) }}%</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="section">
+                <div class="section-header">
+                    <h2>Top Losers (24h)</h2>
+                </div>
+                <div class="mini-table">
+                    {% for coin in losers %}
+                    <a href="/coins/{{ coin.slug }}" class="mini-row">
+                        <div class="coin-cell">
+                            <div class="coin-icon-sm" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                            <div>
+                                <span class="coin-name">{{ coin.name }}</span>
+                                <span class="coin-symbol">{{ coin.symbol }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mini-price">{{ coin.price | format_price }}</div>
+                            <div class="negative">{{ "%.2f" | format(coin.change_24h) }}%</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <aside class="home-sidebar">
+        <section class="section">
+            <div class="section-header">
+                <h2>Latest Research</h2>
+                <a href="/research" class="view-all">View All &rarr;</a>
+            </div>
+            <div class="article-list">
+                {% for article in latest_articles %}
+                <a href="/research/{{ article.slug }}" class="article-card-sm">
+                    <div class="article-thumb" style="background-color: {{ article.thumbnail_color }}"></div>
+                    <div class="article-info">
+                        <span class="article-category-badge">{{ article.category }}</span>
+                        <h4>{{ article.title }}</h4>
+                        <span class="article-date">{{ article.published_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

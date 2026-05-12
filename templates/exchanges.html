@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Top Cryptocurrency Exchanges{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Top Cryptocurrency Exchanges</h1>
+    <p>Ranked by trust score, volume, and market coverage.</p>
+</section>
+
+<div class="filter-bar">
+    <div class="category-tabs">
+        {% for t in ['All', 'Spot', 'Derivatives', 'DEX'] %}
+        <a href="/exchanges?type={{ t }}&sort={{ sort_by }}&order={{ order }}"
+           class="tab {% if exchange_type == t %}active{% endif %}">{{ t }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Exchange</th>
+                <th><a href="/exchanges?type={{ exchange_type }}&sort=trust_score&order={% if sort_by == 'trust_score' and order == 'desc' %}asc{% else %}desc{% endif %}">Trust Score</a></th>
+                <th><a href="/exchanges?type={{ exchange_type }}&sort=volume_24h&order={% if sort_by == 'volume_24h' and order == 'desc' %}asc{% else %}desc{% endif %}">24h Volume</a></th>
+                <th>Markets</th>
+                <th>Coins</th>
+                <th>Monthly Visits</th>
+                <th>Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for exchange in exchanges %}
+            <tr onclick="window.location='/exchanges/{{ exchange.slug }}'" class="clickable-row">
+                <td>{{ exchange.rank }}</td>
+                <td>
+                    <div class="coin-cell">
+                        <div class="coin-icon-sm" style="background-color: {{ exchange.logo_color }}">{{ exchange.name[:2] }}</div>
+                        <span class="coin-name">{{ exchange.name }}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="trust-score">
+                        <div class="trust-bar" style="width: {{ exchange.trust_score * 10 }}%"></div>
+                        <span>{{ exchange.trust_score }}/10</span>
+                    </div>
+                </td>
+                <td>{{ exchange.volume_24h | format_number }}</td>
+                <td>{{ "{:,}".format(exchange.num_markets) }}</td>
+                <td>{{ exchange.num_coins }}</td>
+                <td>{{ "%.1f" | format(exchange.visits_monthly) }}M</td>
+                <td><span class="type-badge type-{{ exchange.exchange_type|lower }}">{{ exchange.exchange_type }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

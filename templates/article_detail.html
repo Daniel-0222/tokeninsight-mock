@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<div class="article-detail">
+    <div class="article-detail-header">
+        <a href="/research" class="back-link">&larr; Back to Research</a>
+        <span class="article-category-badge">{{ article.category }}</span>
+        <h1>{{ article.title }}</h1>
+        <div class="article-detail-meta">
+            <span class="author">By {{ article.author }}</span>
+            <span class="date">{{ article.published_at.strftime('%B %d, %Y') }}</span>
+        </div>
+    </div>
+
+    <div class="article-detail-grid">
+        <div class="article-detail-content card">
+            {{ article.content | safe }}
+        </div>
+
+        <aside class="article-sidebar">
+            {% if related %}
+            <div class="card">
+                <h3>Related Articles</h3>
+                <div class="article-list">
+                    {% for r in related %}
+                    <a href="/research/{{ r.slug }}" class="article-card-sm">
+                        <div class="article-thumb" style="background-color: {{ r.thumbnail_color }}"></div>
+                        <div class="article-info">
+                            <span class="article-category-badge">{{ r.category }}</span>
+                            <h4>{{ r.title }}</h4>
+                            <span class="article-date">{{ r.published_at.strftime('%b %d, %Y') }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

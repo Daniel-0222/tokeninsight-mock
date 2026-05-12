@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Token Ratings - Cryptocurrency Ratings{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>TokenInsight Ratings</h1>
+    <p>Independent, institutional-grade cryptocurrency ratings based on comprehensive analysis of technology, team, ecosystem, and market performance.</p>
+</section>
+
+<div class="rating-methodology card">
+    <h3>Rating Scale</h3>
+    <div class="rating-scale">
+        <div class="rating-level"><span class="rating-badge rating-aaa">AAA</span> Excellent</div>
+        <div class="rating-level"><span class="rating-badge rating-aa">AA</span> Very Good</div>
+        <div class="rating-level"><span class="rating-badge rating-a">A</span> Good</div>
+        <div class="rating-level"><span class="rating-badge rating-bbb">BBB</span> Above Average</div>
+        <div class="rating-level"><span class="rating-badge rating-bb">BB</span> Average</div>
+        <div class="rating-level"><span class="rating-badge rating-b">B</span> Below Average</div>
+        <div class="rating-level"><span class="rating-badge rating-c">C</span> Speculative</div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="category-tabs">
+        {% for r in ['All', 'AAA', 'AA', 'A', 'BBB', 'BB', 'B', 'C'] %}
+        <a href="/ratings?rating={{ r }}" class="tab {% if rating_filter == r %}active{% endif %}">{{ r }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>24h %</th>
+                <th>Market Cap</th>
+                <th>Rating</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for coin in coins %}
+            <tr onclick="window.location='/coins/{{ coin.slug }}'" class="clickable-row">
+                <td>{{ coin.rank }}</td>
+                <td>
+                    <div class="coin-cell">
+                        <div class="coin-icon-sm" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+                        <div>
+                            <span class="coin-name">{{ coin.name }}</span>
+                            <span class="coin-symbol">{{ coin.symbol }}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ coin.price | format_price }}</td>
+                <td class="{% if coin.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(coin.change_24h) }}%
+                </td>
+                <td>{{ coin.market_cap | format_number }}</td>
+                <td><span class="rating-badge rating-{{ coin.rating|lower }}">{{ coin.rating }}</span></td>
+                <td>{{ coin.category }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

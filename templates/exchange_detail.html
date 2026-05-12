@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ exchange.name }} - Exchange Details{% endblock %}
+{% block content %}
+<div class="exchange-header">
+    <div class="coin-header-left">
+        <div class="coin-icon-lg" style="background-color: {{ exchange.logo_color }}">{{ exchange.name[:2] }}</div>
+        <div>
+            <h1>{{ exchange.name }}</h1>
+            <div class="exchange-meta">
+                <span class="type-badge type-{{ exchange.exchange_type|lower }}">{{ exchange.exchange_type }}</span>
+                <span class="trust-score-badge">Trust Score: {{ exchange.trust_score }}/10</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="coin-detail-grid">
+    <div class="coin-main">
+        <div class="card">
+            <h3>Markets</h3>
+            {% if pairs %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Pair</th>
+                            <th>Price</th>
+                            <th>24h Volume</th>
+                            <th>Spread</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pair in pairs %}
+                        <tr>
+                            <td><strong>{{ pair.pair }}</strong></td>
+                            <td>{{ pair.price | format_price }}</td>
+                            <td>{{ pair.volume_24h | format_number }}</td>
+                            <td>{{ "%.3f" | format(pair.spread) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No trading pair data available.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>About {{ exchange.name }}</h3>
+            <p class="description">{{ exchange.description or 'No description available.' }}</p>
+        </div>
+    </div>
+
+    <aside class="coin-sidebar">
+        <div class="card">
+            <h3>Exchange Info</h3>
+            <div class="stat-list">
+                <div class="stat-row">
+                    <span class="stat-label">24h Volume</span>
+                    <span class="stat-value">{{ exchange.volume_24h | format_number }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Markets</span>
+                    <span class="stat-value">{{ "{:,}".format(exchange.num_markets) }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Coins</span>
+                    <span class="stat-value">{{ exchange.num_coins }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Monthly Visits</span>
+                    <span class="stat-value">{{ "%.1f" | format(exchange.visits_monthly) }}M</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Year Established</span>
+                    <span class="stat-value">{{ exchange.year_established or 'N/A' }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Country</span>
+                    <span class="stat-value">{{ exchange.country or 'N/A' }}</span>
+                </div>
+                {% if exchange.website %}
+                <div class="stat-row">
+                    <span class="stat-label">Website</span>
+                    <span class="stat-value"><a href="{{ exchange.website }}" class="link">Visit</a></span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

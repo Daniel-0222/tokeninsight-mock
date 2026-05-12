@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ coin.name }} ({{ coin.symbol }}) Price, Rating & Analysis{% endblock %}
+{% block content %}
+<div class="coin-header">
+    <div class="coin-header-left">
+        <div class="coin-icon-lg" style="background-color: {{ coin.logo_color }}">{{ coin.symbol[:2] }}</div>
+        <div>
+            <div class="coin-title-row">
+                <h1>{{ coin.name }}</h1>
+                <span class="coin-symbol-badge">{{ coin.symbol }}</span>
+                <span class="rank-badge">Rank #{{ coin.rank }}</span>
+                {% if coin.rating %}
+                <span class="rating-badge rating-{{ coin.rating|lower }}">{{ coin.rating }}</span>
+                {% endif %}
+            </div>
+            <div class="coin-price-row">
+                <span class="coin-price-lg">{{ coin.price | format_price }}</span>
+                <span class="coin-change-badge {% if coin.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                    {% if coin.change_24h >= 0 %}&#9650;{% else %}&#9660;{% endif %}
+                    {{ "%.2f" | format(coin.change_24h|abs) }}%
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="coin-detail-grid">
+    <div class="coin-main">
+        <div class="card chart-card">
+            <h3>Price Chart</h3>
+            <div class="chart-placeholder" id="priceChart" data-values="{{ coin.sparkline }}" data-color="{% if coin.change_7d >= 0 %}#22c55e{% else %}#ef4444{% endif %}">
+            </div>
+            <div class="chart-timeframes">
+                <button class="tf-btn active">24H</button>
+                <button class="tf-btn">7D</button>
+                <button class="tf-btn">1M</button>
+                <button class="tf-btn">3M</button>
+                <button class="tf-btn">1Y</button>
+                <button class="tf-btn">ALL</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>About {{ coin.name }}</h3>
+            <p class="description">{{ coin.description or 'No description available.' }}</p>
+        </div>
+
+        {% if related %}
+        <div class="card">
+            <h3>Related Coins</h3>
+            <div class="related-coins">
+                {% for r in related %}
+                <a href="/coins/{{ r.slug }}" class="related-coin-card">
+                    <div class="coin-icon-sm" style="background-color: {{ r.logo_color }}">{{ r.symbol[:2] }}</div>
+                    <div>
+                        <span class="coin-name">{{ r.name }}</span>
+                        <span class="coin-symbol">{{ r.symbol }}</span>
+                    </div>
+                    <div class="{% if r.change_24h >= 0 %}positive{% else %}negative{% endif %}">
+                        {% if r.change_24h >= 0 %}+{% endif %}{{ "%.2f" | format(r.change_24h) }}%
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <aside class="coin-sidebar">
+        <div class="card">
+            <h3>Market Data</h3>
+            <div class="stat-list">
+                <div class="stat-row">
+                    <span class="stat-label">Market Cap</span>
+                    <span class="stat-value">{{ coin.market_cap | format_number }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Fully Diluted Valuation</span>
+                    <span class="stat-value">{{ coin.fully_diluted_valuation | format_number if coin.fully_diluted_valuation else 'N/A' }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">24h Trading Volume</span>
+                    <span class="stat-value">{{ coin.volume_24h | format_number }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Circulating Supply</span>
+                    <span class="stat-value">{{ coin.circulating_supply | format_supply }} {{ coin.symbol }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Total Supply</span>
+                    <span class="stat-value">{{ coin.total_supply | format_supply }} {{ coin.symbol }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Max Supply</span>
+                    <span class="stat-value">{% if coin.max_supply %}{{ coin.max_supply | format_supply }} {{ coin.symbol }}{% else %}Unlimited{% endif %}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if coin.rating %}
+        <div class="card">
+            <h3>TokenInsight Rating</h3>
+            <div class="rating-display">
+                <div class="rating-big rating-{{ coin.rating|lower }}">{{ coin.rating }}</div>
+                <p class="rating-desc">
+                    {% if coin.rating == 'AAA' %}Excellent - Top tier project with strong fundamentals
+                    {% elif coin.rating == 'AA' %}Very Good - High quality project with solid track record
+                    {% elif coin.rating == 'A' %}Good - Well-established project with proven technology
+                    {% elif coin.rating == 'BBB' %}Above Average - Promising project with good potential
+                    {% elif coin.rating == 'BB' %}Average - Developing project with moderate risk
+                    {% elif coin.rating == 'B' %}Below Average - Early stage project with higher risk
+                    {% elif coin.rating == 'C' %}Speculative - High risk, limited track record
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h3>Token Info</h3>
+            <div class="stat-list">
+                {% if coin.website %}
+                <div class="stat-row">
+                    <span class="stat-label">Website</span>
+                    <span class="stat-value"><a href="{{ coin.website }}" class="link">{{ coin.website }}</a></span>
+                </div>
+                {% endif %}
+                {% if coin.blockchain %}
+                <div class="stat-row">
+                    <span class="stat-label">Blockchain</span>
+                    <span class="stat-value">{{ coin.blockchain }}</span>
+                </div>
+                {% endif %}
+                {% if coin.contract_address %}
+                <div class="stat-row">
+                    <span class="stat-label">Contract</span>
+                    <span class="stat-value contract-addr">{{ coin.contract_address }}</span>
+                </div>
+                {% endif %}
+                <div class="stat-row">
+                    <span class="stat-label">Category</span>
+                    <span class="stat-value">{{ coin.category }}</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
